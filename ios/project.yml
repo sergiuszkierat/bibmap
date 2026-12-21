@@ -1,0 +1,33 @@
+# XcodeGen spec: `cd ios && xcodegen` creates BibMap.xcodeproj (not committed).
+name: BibMap
+options:
+  bundleIdPrefix: live.bibmap
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  BibMap:
+    type: application
+    platform: iOS
+    sources:
+      - path: BibMap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: live.bibmap.prototype
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        # Set your team in Xcode (Signing & Capabilities); a free Apple ID works for your own iPhone.
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: BibMap/Support/Info.plist
+      properties:
+        CFBundleDisplayName: BibMap
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: "BibMap wysyła Twoją pozycję podczas zawodów, żeby organizator i kibice widzieli Cię na mapie."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "BibMap wysyła Twoją pozycję podczas zawodów, także przy zablokowanym ekranie."
+        NSLocalNetworkUsageDescription: "Połączenie z serwerem BibMap w sieci lokalnej (testy)."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Default tracking settings. In Debug builds they can be overridden on the in-app Debug screen.
+  Note (iOS): CLLocationUpdate.liveUpdates delivers ~1 fix/s while moving; sampleIntervalSec only
+  thins fixes inside the app (less data/upload), it does not make the GPS chip sleep.
+  uploadIntervalSec is the main battery lever (fewer radio wake-ups).
+  Use <real> values: the decoder expects Double.
+-->
+<plist version="1.0">
+<dict>
+  <key>serverURL</key>           <string>http://192.168.1.10:8080</string>
+  <key>sampleIntervalSec</key>   <real>20</real>
+  <key>uploadIntervalSec</key>   <real>60</real>
+  <key>minDistanceM</key>        <real>10</real>
+  <key>heartbeatSec</key>        <real>120</real>
+  <key>maxAccuracyM</key>        <real>50</real>
+  <key>lowBatteryPercent</key>   <real>20</real>
+  <key>lowBatterySampleSec</key> <real>60</real>
+  <key>lowBatteryUploadSec</key> <real>300</real>
+</dict>
+</plist>
