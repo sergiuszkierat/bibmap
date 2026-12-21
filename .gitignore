@@ -1,0 +1,20 @@
+# sbt / Scala
+target/
+.bsp/
+.bloop/
+.metals/
+.scala-build/
+.idea/
+.vscode/
+
+# Xcode
+ios/*.xcodeproj/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# local env
+.env
