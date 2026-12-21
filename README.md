@@ -25,7 +25,9 @@ iPhone app ──POST /api/positions (batches)──▶ Scala/Tapir backend ─�
 
 ## Run locally
 
-Requirements: Docker, JDK 21 (Ox needs virtual threads), sbt, Node 18+ (simulator only).
+Requirements: Docker, JDK 21 (Ox needs virtual threads), sbt 2.x launcher (`brew install sbt`), Node 18+ (simulator only).
+
+sbt 2 runs as a background server with a thin client: commands like `sbt run` connect to it; stop it with `sbt shutdown`.
 
 ```bash
 # 1. database
