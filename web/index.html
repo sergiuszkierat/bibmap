@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BibMap – live</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: -apple-system, system-ui, sans-serif; }
+    #map { position: absolute; inset: 0; }
+    #panel {
+      position: absolute; top: 12px; left: 12px; z-index: 1; min-width: 220px; max-width: 320px;
+      background: rgba(255,255,255,.95); border-radius: 10px; padding: 10px 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.15); font-size: 14px;
+    }
+    #panel h1 { font-size: 16px; margin: 0 0 6px; }
+    #status { font-size: 12px; color: #666; margin-bottom: 6px; }
+    #status.ok::before { content: "● "; color: #1a9a4a; }
+    #status.down::before { content: "● "; color: #c0392b; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { padding: 4px 0; border-top: 1px solid #eee; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+    li .meta { color: #666; font-size: 12px; white-space: nowrap; }
+    li.stale .meta { color: #c0392b; }
+    .bib {
+      background: #1a9a4a; color: #fff; font-weight: 600; font-size: 12px;
+      padding: 2px 6px; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+      white-space: nowrap;
+    }
+    .bib.stale { background: #999; }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>BibMap</h1>
+  <div id="status" class="down">łączenie…</div>
+  <ul id="list"></ul>
+</div>
+<script>
+  // How long without a fix before a participant is shown as "no signal".
+  const STALE_AFTER_MS = 2 * 60 * 1000;
+
+  const map = new maplibregl.Map({
+    container: 'map',
+    style: {
+      version: 8,
+      sources: {
+        osm: {
+          type: 'raster',
+          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+          tileSize: 256,
+          attribution: '© OpenStreetMap contributors'
+        }
+      },
+      layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+    },
+    center: [21.0, 52.2], // Warsaw until the first position arrives
+    zoom: 10
+  });
+
+  const people = new Map(); // token -> { pos, marker, el, track: [[lon,lat],...] }
+  let fitted = false;
+
+  function ago(ts) {
+    const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (s < 60) return s + ' s temu';
+    if (s < 3600) return Math.round(s / 60) + ' min temu';
+    return Math.round(s / 3600) + ' h temu';
+  }
+
+  function trackSourceId(token) { return 'track-' + token; }
+
+  function updateTrackLayer(token) {
+    const p = people.get(token);
+    const data = { type: 'Feature', geometry: { type: 'LineString', coordinates: p.track } };
+    const id = trackSourceId(token);
+    if (map.getSource(id)) { map.getSource(id).setData(data); return; }
+    map.addSource(id, { type: 'geojson', data });
+    map.addLayer({ id, type: 'line', source: id, paint: { 'line-color': '#1a9a4a', 'line-width': 3, 'line-opacity': .7 } });
+  }
+
+  function upsert(pos, appendToTrack = true) {
+    let p = people.get(pos.token);
+    if (!p) {
+      const el = document.createElement('div');
+      el.className = 'bib';
+      el.textContent = pos.token;
+      const marker = new maplibregl.Marker({ element: el }).setLngLat([pos.lon, pos.lat]).addTo(map);
+      p = { pos, marker, el, track: [] };
+      people.set(pos.token, p);
+      loadTrack(pos.token);
+    }
+    if (pos.ts >= p.pos.ts) {
+      p.pos = pos;
+      p.marker.setLngLat([pos.lon, pos.lat]);
+    }
+    if (appendToTrack) {
+      p.track.push([pos.lon, pos.lat]);
+      if (map.isStyleLoaded()) updateTrackLayer(pos.token);
+    }
+    render();
+  }
+
+  async function loadTrack(token) {
+    const res = await fetch('/api/track/' + encodeURIComponent(token));
+    if (!res.ok) return;
+    const pts = await res.json();
+    const p = people.get(token);
+    p.track = pts.map(x => [x.lon, x.lat]);
+    if (map.isStyleLoaded()) updateTrackLayer(token);
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+    [...people.values()].sort((a, b) => a.pos.token.localeCompare(b.pos.token)).forEach(p => {
+      const stale = Date.now() - p.pos.ts > STALE_AFTER_MS;
+      p.el.classList.toggle('stale', stale);
+      const li = document.createElement('li');
+      li.className = stale ? 'stale' : '';
+      const battery = p.pos.battery != null ? ' · 🔋' + Math.round(p.pos.battery * 100) + '%' : '';
+      li.innerHTML = '<span></span><span class="meta"></span>';
+      li.children[0].textContent = p.pos.token;
+      li.children[1].textContent = ago(p.pos.ts) + battery;
+      li.onclick = () => map.flyTo({ center: [p.pos.lon, p.pos.lat], zoom: 15 });
+      list.appendChild(li);
+    });
+    if (!fitted && people.size > 0) {
+      const b = new maplibregl.LngLatBounds();
+      people.forEach(p => b.extend([p.pos.lon, p.pos.lat]));
+      map.fitBounds(b, { padding: 80, maxZoom: 15, duration: 0 });
+      fitted = true;
+    }
+  }
+
+  function setStatus(ok, text) {
+    const s = document.getElementById('status');
+    s.className = ok ? 'ok' : 'down';
+    s.textContent = text;
+  }
+
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(proto + '://' + location.host + '/api/live');
+    ws.onopen = () => setStatus(true, 'na żywo');
+    ws.onmessage = e => upsert(JSON.parse(e.data));
+    ws.onclose = () => { setStatus(false, 'rozłączono – ponawiam…'); setTimeout(connect, 3000); };
+  }
+
+  map.on('load', async () => {
+    const res = await fetch('/api/positions/latest');
+    if (res.ok) (await res.json()).forEach(pos => upsert(pos, false));
+    people.forEach((_, token) => updateTrackLayer(token));
+    connect();
+  });
+
+  setInterval(render, 10000); // refresh "x s temu" and stale state
+</script>
+</body>
+</html>
