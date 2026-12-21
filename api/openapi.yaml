@@ -1,0 +1,183 @@
+openapi: 3.1.0
+info:
+  title: BibMap API
+  version: 0.1.0
+paths:
+  /api/positions:
+    post:
+      description: Phone uploads a batch of buffered GPS fixes. Duplicates (same token
+        + ts) are ignored, so retries are safe.
+      operationId: postApiPositions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionBatch'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchResult'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/positions/latest:
+    get:
+      description: Newest position of every participant (initial state for the map).
+      operationId: getApiPositionsLatest
+      parameters:
+      - name: hours
+        in: query
+        required: false
+        schema:
+          default: 12
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LivePosition'
+        '400':
+          description: 'Invalid value for: query parameter hours'
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/track/{token}:
+    get:
+      description: Track of one participant, oldest first.
+      operationId: getApiTrackToken
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: hours
+        in: query
+        required: false
+        schema:
+          default: 12
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LivePosition'
+        '400':
+          description: 'Invalid value for: query parameter hours'
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/health:
+    get:
+      operationId: getApiHealth
+      responses:
+        '200':
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  schemas:
+    BatchResult:
+      title: BatchResult
+      type: object
+      required:
+      - received
+      - accepted
+      properties:
+        received:
+          type: integer
+          format: int32
+        accepted:
+          type: integer
+          format: int32
+    LivePosition:
+      title: LivePosition
+      type: object
+      required:
+      - token
+      - ts
+      - lat
+      - lon
+      properties:
+        token:
+          type: string
+        ts:
+          type: integer
+          format: int64
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+        acc:
+          type: number
+          format: double
+        battery:
+          type: number
+          format: double
+    PositionBatch:
+      title: PositionBatch
+      type: object
+      required:
+      - token
+      properties:
+        token:
+          type: string
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PositionIn'
+    PositionIn:
+      title: PositionIn
+      type: object
+      required:
+      - ts
+      - lat
+      - lon
+      properties:
+        ts:
+          type: integer
+          format: int64
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+        acc:
+          type: number
+          format: double
+        speed:
+          type: number
+          format: double
+        battery:
+          type: number
+          format: double
