@@ -40,6 +40,8 @@
 <script>
   // How long without a fix before a participant is shown as "no signal".
   const STALE_AFTER_MS = 2 * 60 * 1000;
+  // A longer gap between two fixes breaks the drawn track (no straight line across the gap).
+  const TRACK_GAP_MS = 2 * 60 * 1000;
 
   const map = new maplibregl.Map({
     container: 'map',
@@ -59,7 +61,7 @@
     zoom: 10
   });
 
-  const people = new Map(); // token -> { pos, marker, el, track: [[lon,lat],...] }
+  const people = new Map(); // token -> { pos, marker, el, track: [{lon,lat,ts},...] }
   let fitted = false;
 
   function ago(ts) {
@@ -71,9 +73,21 @@
 
   function trackSourceId(token) { return 'track-' + token; }
 
+  // Split a track into segments wherever the time between fixes exceeds TRACK_GAP_MS.
+  function segments(track) {
+    const out = [];
+    let cur = [];
+    track.forEach((pt, i) => {
+      if (i > 0 && pt.ts - track[i - 1].ts > TRACK_GAP_MS) { if (cur.length > 1) out.push(cur); cur = []; }
+      cur.push([pt.lon, pt.lat]);
+    });
+    if (cur.length > 1) out.push(cur);
+    return out;
+  }
+
   function updateTrackLayer(token) {
     const p = people.get(token);
-    const data = { type: 'Feature', geometry: { type: 'LineString', coordinates: p.track } };
+    const data = { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: segments(p.track) } };
     const id = trackSourceId(token);
     if (map.getSource(id)) { map.getSource(id).setData(data); return; }
     map.addSource(id, { type: 'geojson', data });
@@ -96,7 +110,7 @@
       p.marker.setLngLat([pos.lon, pos.lat]);
     }
     if (appendToTrack) {
-      p.track.push([pos.lon, pos.lat]);
+      p.track.push({ lon: pos.lon, lat: pos.lat, ts: pos.ts });
       if (map.isStyleLoaded()) updateTrackLayer(pos.token);
     }
     render();
@@ -107,7 +121,7 @@
     if (!res.ok) return;
     const pts = await res.json();
     const p = people.get(token);
-    p.track = pts.map(x => [x.lon, x.lat]);
+    p.track = pts.map(x => ({ lon: x.lon, lat: x.lat, ts: x.ts }));
     if (map.isStyleLoaded()) updateTrackLayer(token);
   }
 
