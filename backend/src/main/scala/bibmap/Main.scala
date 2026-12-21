@@ -31,8 +31,10 @@ object Main:
             (StatusCode.InternalServerError, "could not store positions")
           .map: accepted =>
             // Only the newest fix matters for the live map; the full track is fetched on demand.
-            b.positions.maxByOption(_.ts).foreach: p =>
-              hub.publish(LivePosition(b.token, p.ts, p.lat, p.lon, p.acc, p.battery))
+            // A pure retry (nothing new stored) is not re-broadcast.
+            if accepted > 0 then
+              b.positions.maxByOption(_.ts).foreach: p =>
+                hub.publish(LivePosition(b.token, p.ts, p.lat, p.lon, p.acc, p.battery))
             log.info(s"token=${b.token} received=${b.positions.size} accepted=$accepted maps=${hub.subscriberCount}")
             BatchResult(received = b.positions.size, accepted = accepted)
 

@@ -14,6 +14,7 @@ lazy val root = (project in file("."))
       "com.zaxxer" % "HikariCP" % "7.1.0",
       "ch.qos.logback" % "logback-classic" % "1.6.10"
     ),
+    Compile / mainClass := Some("bibmap.Main"),
     run / fork := true,
     run / baseDirectory := (ThisBuild / baseDirectory).value,
     scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:imports")
