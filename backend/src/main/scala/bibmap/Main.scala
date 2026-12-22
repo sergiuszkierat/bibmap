@@ -2,7 +2,7 @@ package bibmap
 
 import org.slf4j.LoggerFactory
 import ox.flow.Flow
-import sttp.model.StatusCode
+import sttp.model.{Header, HeaderNames, StatusCode}
 import sttp.tapir.files.staticFilesGetServerEndpoint
 import sttp.tapir.server.netty.sync.NettySyncServer
 import sttp.shared.Identity
@@ -50,7 +50,11 @@ object Main:
         incoming.drain().merge(Flow.fromSource(ch), propagateDoneLeft = true).onComplete(hub.unsubscribe(ch))
 
     val webDir = env("WEB_DIR", "../web")
-    val web = staticFilesGetServerEndpoint[Identity](sttp.tapir.emptyInput)(webDir)
+    // no-cache: the browser revalidates every time (ETag), so a changed map page is never served stale.
+    val web = staticFilesGetServerEndpoint[Identity](sttp.tapir.emptyInput)(
+      webDir,
+      extraHeaders = List(Header(HeaderNames.CacheControl, "no-cache"))
+    )
 
     val port = env("PORT", "8080").toInt
     log.info(s"BibMap backend on http://0.0.0.0:$port (map: /index.html, web dir: $webDir)")
