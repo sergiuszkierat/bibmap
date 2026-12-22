@@ -126,6 +126,7 @@ components:
       - lat
       - lon
       - stationary
+      - finished
       properties:
         token:
           type: string
@@ -145,6 +146,8 @@ components:
           type: number
           format: double
         stationary:
+          type: boolean
+        finished:
           type: boolean
     PositionBatch:
       title: PositionBatch
@@ -185,4 +188,6 @@ components:
           type: number
           format: double
         stationary:
+          type: boolean
+        finished:
           type: boolean

@@ -5,6 +5,7 @@ import sttp.tapir.Schema
 
 /** One GPS fix as sent by the phone. `ts` is epoch milliseconds (UTC).
   * `stationary`: iOS reported the phone is not moving and paused GPS updates until it moves again.
+  * `finished`: the participant tapped Stop; this is the last position until they start again.
   */
 case class PositionIn(
     ts: Long,
@@ -13,7 +14,8 @@ case class PositionIn(
     acc: Option[Double],
     speed: Option[Double],
     battery: Option[Double],
-    stationary: Option[Boolean] = None
+    stationary: Option[Boolean] = None,
+    finished: Option[Boolean] = None
 ) derives Codec.AsObject, Schema
 
 /** A batch of fixes buffered on the phone. `token` identifies the participant (for now: the code typed in the app). */
@@ -29,7 +31,8 @@ case class LivePosition(
     lon: Double,
     acc: Option[Double],
     battery: Option[Double],
-    stationary: Boolean
+    stationary: Boolean,
+    finished: Boolean
 ) derives Codec.AsObject, Schema
 
 object Validation:

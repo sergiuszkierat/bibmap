@@ -22,12 +22,13 @@ class Db(url: String, user: String, password: String) extends AutoCloseable:
   def migrate(): Unit = withConn: c =>
     Using.resource(c.createStatement()): st =>
       st.execute("alter table positions add column if not exists stationary boolean not null default false")
+      st.execute("alter table positions add column if not exists finished boolean not null default false")
 
   /** Inserts the batch, skipping fixes already stored (same token + ts). Returns how many were new. */
   def insert(batch: PositionBatch): Int = withConn: c =>
     val sql =
-      """insert into positions (token, ts, geom, accuracy_m, speed_mps, battery, stationary)
-        |values (?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?, ?, ?, ?)
+      """insert into positions (token, ts, geom, accuracy_m, speed_mps, battery, stationary, finished)
+        |values (?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?, ?, ?, ?, ?)
         |on conflict (token, ts) do nothing""".stripMargin
     Using.resource(c.prepareStatement(sql)): st =>
       batch.positions.foreach: p =>
@@ -39,13 +40,14 @@ class Db(url: String, user: String, password: String) extends AutoCloseable:
         st.setObject(6, p.speed.orNull)
         st.setObject(7, p.battery.orNull)
         st.setBoolean(8, p.stationary.getOrElse(false))
+        st.setBoolean(9, p.finished.getOrElse(false))
         st.addBatch()
       st.executeBatch().count(_ > 0)
 
   /** Newest position of every participant seen in the last `hours`. */
   def latest(hours: Int): List[LivePosition] = withConn: c =>
     val sql =
-      """select distinct on (token) token, ts, ST_Y(geom::geometry) lat, ST_X(geom::geometry) lon, accuracy_m, battery, stationary
+      """select distinct on (token) token, ts, ST_Y(geom::geometry) lat, ST_X(geom::geometry) lon, accuracy_m, battery, stationary, finished
         |from positions where ts > now() - make_interval(hours => ?)
         |order by token, ts desc""".stripMargin
     Using.resource(c.prepareStatement(sql)): st =>
@@ -55,7 +57,7 @@ class Db(url: String, user: String, password: String) extends AutoCloseable:
   /** The track of one participant in the last `hours`, oldest first. */
   def track(token: String, hours: Int): List[LivePosition] = withConn: c =>
     val sql =
-      """select token, ts, ST_Y(geom::geometry) lat, ST_X(geom::geometry) lon, accuracy_m, battery, stationary
+      """select token, ts, ST_Y(geom::geometry) lat, ST_X(geom::geometry) lon, accuracy_m, battery, stationary, finished
         |from positions where token = ? and ts > now() - make_interval(hours => ?)
         |order by ts""".stripMargin
     Using.resource(c.prepareStatement(sql)): st =>
@@ -73,7 +75,8 @@ class Db(url: String, user: String, password: String) extends AutoCloseable:
         lon = rs.getDouble("lon"),
         acc = Option(rs.getObject("accuracy_m")).map(_.toString.toDouble),
         battery = Option(rs.getObject("battery")).map(_.toString.toDouble),
-        stationary = rs.getBoolean("stationary")
+        stationary = rs.getBoolean("stationary"),
+        finished = rs.getBoolean("finished")
       )
     out.toList
 

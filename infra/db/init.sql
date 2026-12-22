@@ -9,6 +9,7 @@ create table if not exists positions (
     speed_mps    real,
     battery      real,
     stationary   boolean     not null default false, -- phone reported "not moving", GPS paused by iOS
+    finished     boolean     not null default false, -- participant tapped Stop: last position of the session
     received_at  timestamptz not null default now(),
     primary key (token, ts)
 );
