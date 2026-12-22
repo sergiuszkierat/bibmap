@@ -21,6 +21,7 @@ final class Tracker: ObservableObject {
     private var lastKept: CLLocation?
     private var lastRawFixDate: Date?
     private var isStill = false
+    private var startedAt = Date.distantPast
     /// Set on Start and when the phone moves again after a stop: the next kept fix is uploaded right away.
     private var flushOnNextKept = false
 
@@ -52,6 +53,7 @@ final class Tracker: ObservableObject {
         session = CLBackgroundActivitySession()
         lastKept = nil
         lastRawFixDate = nil
+        startedAt = Date()
         isStill = false
         // Send the first good fix right away, so the participant sees themselves on the map within seconds.
         flushOnNextKept = true
@@ -112,6 +114,10 @@ final class Tracker: ObservableObject {
         }
         lastRawFixDate = loc.timestamp
         lastFix = loc
+
+        // Drop fixes taken before Start: iOS hands out a cached location first, which would be older
+        // than this session (and older than a previous "finished" marker, so the map would ignore it).
+        guard loc.timestamp >= startedAt.addingTimeInterval(-2) else { return }
 
         // Drop poor fixes, e.g. the first ones after a cold GPS start (can be 100-2000 m off).
         guard loc.horizontalAccuracy >= 0, loc.horizontalAccuracy <= config.maxAccuracyM else { return }
