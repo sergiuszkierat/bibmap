@@ -144,6 +144,8 @@
       const stale = !still && Date.now() - p.pos.ts > STALE_AFTER_MS;
       p.el.classList.toggle('still', still);
       p.el.classList.toggle('stale', stale);
+      // On the map too: how long a standing participant has not moved.
+      p.el.textContent = still ? p.pos.token + ' · ' + duration(p.pos.ts) : p.pos.token;
       const li = document.createElement('li');
       li.className = still ? 'still' : stale ? 'stale' : '';
       const battery = p.pos.battery != null ? ' · 🔋' + Math.round(p.pos.battery * 100) + '%' : '';
