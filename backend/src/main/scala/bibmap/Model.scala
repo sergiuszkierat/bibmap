@@ -3,14 +3,17 @@ package bibmap
 import io.circe.Codec
 import sttp.tapir.Schema
 
-/** One GPS fix as sent by the phone. `ts` is epoch milliseconds (UTC). */
+/** One GPS fix as sent by the phone. `ts` is epoch milliseconds (UTC).
+  * `stationary`: iOS reported the phone is not moving and paused GPS updates until it moves again.
+  */
 case class PositionIn(
     ts: Long,
     lat: Double,
     lon: Double,
     acc: Option[Double],
     speed: Option[Double],
-    battery: Option[Double]
+    battery: Option[Double],
+    stationary: Option[Boolean] = None
 ) derives Codec.AsObject, Schema
 
 /** A batch of fixes buffered on the phone. `token` identifies the participant (for now: the code typed in the app). */
@@ -25,7 +28,8 @@ case class LivePosition(
     lat: Double,
     lon: Double,
     acc: Option[Double],
-    battery: Option[Double]
+    battery: Option[Double],
+    stationary: Boolean
 ) derives Codec.AsObject, Schema
 
 object Validation:

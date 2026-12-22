@@ -8,6 +8,7 @@ create table if not exists positions (
     accuracy_m   real,
     speed_mps    real,
     battery      real,
+    stationary   boolean     not null default false, -- phone reported "not moving", GPS paused by iOS
     received_at  timestamptz not null default now(),
     primary key (token, ts)
 );

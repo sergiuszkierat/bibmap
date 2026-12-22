@@ -125,6 +125,7 @@ components:
       - ts
       - lat
       - lon
+      - stationary
       properties:
         token:
           type: string
@@ -143,6 +144,8 @@ components:
         battery:
           type: number
           format: double
+        stationary:
+          type: boolean
     PositionBatch:
       title: PositionBatch
       type: object
@@ -181,3 +184,5 @@ components:
         battery:
           type: number
           format: double
+        stationary:
+          type: boolean

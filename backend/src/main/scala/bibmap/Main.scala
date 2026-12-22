@@ -20,6 +20,7 @@ object Main:
       user = env("DB_USER", "bibmap"),
       password = env("DB_PASSWORD", "bibmap")
     )
+    db.migrate()
     val hub = LiveHub()
 
     val postPositions = Api.postPositions.handle: batch =>
@@ -34,7 +35,7 @@ object Main:
             // A pure retry (nothing new stored) is not re-broadcast.
             if accepted > 0 then
               b.positions.maxByOption(_.ts).foreach: p =>
-                hub.publish(LivePosition(b.token, p.ts, p.lat, p.lon, p.acc, p.battery))
+                hub.publish(LivePosition(b.token, p.ts, p.lat, p.lon, p.acc, p.battery, p.stationary.getOrElse(false)))
             log.info(s"token=${b.token} received=${b.positions.size} accepted=$accepted maps=${hub.subscriberCount}")
             BatchResult(received = b.positions.size, accepted = accepted)
 
