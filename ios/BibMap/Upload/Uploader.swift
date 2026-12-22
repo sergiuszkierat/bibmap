@@ -19,6 +19,7 @@ final class Uploader: ObservableObject {
         let ts: Int64, lat: Double, lon: Double
         let acc: Double?, speed: Double?, battery: Double?
         let stationary: Bool
+        let finished: Bool
     }
     private struct PositionBatch: Encodable {
         let token: String
@@ -61,7 +62,7 @@ final class Uploader: ObservableObject {
             guard let first = batch.first else { return true }
             let body = PositionBatch(
                 token: first.token,
-                positions: batch.map { PositionIn(ts: $0.ts, lat: $0.lat, lon: $0.lon, acc: $0.acc, speed: $0.speed, battery: $0.battery, stationary: $0.stationary) })
+                positions: batch.map { PositionIn(ts: $0.ts, lat: $0.lat, lon: $0.lon, acc: $0.acc, speed: $0.speed, battery: $0.battery, stationary: $0.stationary, finished: $0.finished) })
             switch await post(body) {
             case .ok(let accepted):
                 PositionStore.shared.delete(ids: batch.map(\.id))

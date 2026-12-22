@@ -12,6 +12,7 @@ struct StoredFix {
     let speed: Double?
     let battery: Double?
     let stationary: Bool
+    let finished: Bool
 }
 
 /// Durable buffer: every kept fix is written to SQLite first and deleted only after the server accepted it.
@@ -41,13 +42,14 @@ final class PositionStore {
             """)
         // Added after the first version; fails harmlessly ("duplicate column") when already there.
         sqlite3_exec(db, "alter table fixes add column stationary integer not null default 0", nil, nil, nil)
+        sqlite3_exec(db, "alter table fixes add column finished integer not null default 0", nil, nil, nil)
     }
 
     func append(token: String, ts: Int64, lat: Double, lon: Double, acc: Double?, speed: Double?, battery: Double?,
-                stationary: Bool = false) {
+                stationary: Bool = false, finished: Bool = false) {
         queue.sync {
             var st: OpaquePointer?
-            let sql = "insert into fixes (token, ts, lat, lon, acc, speed, battery, stationary) values (?, ?, ?, ?, ?, ?, ?, ?)"
+            let sql = "insert into fixes (token, ts, lat, lon, acc, speed, battery, stationary, finished) values (?, ?, ?, ?, ?, ?, ?, ?, ?)"
             guard sqlite3_prepare_v2(db, sql, -1, &st, nil) == SQLITE_OK else { return logError("prepare insert") }
             defer { sqlite3_finalize(st) }
             sqlite3_bind_text(st, 1, token, -1, Self.transient)
@@ -58,6 +60,7 @@ final class PositionStore {
             bindOptional(st, 6, speed)
             bindOptional(st, 7, battery)
             sqlite3_bind_int(st, 8, stationary ? 1 : 0)
+            sqlite3_bind_int(st, 9, finished ? 1 : 0)
             if sqlite3_step(st) != SQLITE_DONE { logError("insert") }
         }
     }
@@ -67,7 +70,7 @@ final class PositionStore {
         queue.sync {
             var st: OpaquePointer?
             let sql = """
-                select id, token, ts, lat, lon, acc, speed, battery, stationary from fixes
+                select id, token, ts, lat, lon, acc, speed, battery, stationary, finished from fixes
                 where token = (select token from fixes order by id limit 1)
                 order by id limit ?
                 """
@@ -85,7 +88,8 @@ final class PositionStore {
                     acc: optionalDouble(st, 5),
                     speed: optionalDouble(st, 6),
                     battery: optionalDouble(st, 7),
-                    stationary: sqlite3_column_int(st, 8) != 0))
+                    stationary: sqlite3_column_int(st, 8) != 0,
+                    finished: sqlite3_column_int(st, 9) != 0))
             }
             return out
         }

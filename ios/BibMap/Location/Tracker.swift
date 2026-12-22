@@ -69,6 +69,7 @@ final class Tracker: ObservableObject {
         session?.invalidate()
         session = nil
         isTracking = false
+        storeFinished()
         AppLog.write("STOP kept=\(keptCount) battery=\(batteryText)")
         Uploader.shared.flushNow()
     }
@@ -167,6 +168,26 @@ final class Tracker: ObservableObject {
             battery: battery >= 0 ? Double(battery) : nil,
             stationary: true)
         Uploader.shared.flushNow()
+    }
+
+    /// On Stop: the last known position marked finished, so the organizer sees "finished"
+    /// instead of a participant standing still (or lost) forever.
+    private func storeFinished() {
+        guard let loc = lastFix ?? lastKept else {
+            AppLog.write("STOP without any fix: nothing to mark finished")
+            return
+        }
+        let battery = UIDevice.current.batteryLevel
+        PositionStore.shared.append(
+            token: savedToken,
+            // timestamped now so it is the newest position of this participant
+            ts: Int64(max(Date(), loc.timestamp).timeIntervalSince1970 * 1000),
+            lat: loc.coordinate.latitude,
+            lon: loc.coordinate.longitude,
+            acc: loc.horizontalAccuracy >= 0 ? loc.horizontalAccuracy : nil,
+            speed: nil,
+            battery: battery >= 0 ? Double(battery) : nil,
+            finished: true)
     }
 
     private var batteryText: String {
