@@ -27,17 +27,19 @@ iPhone app ──POST /api/positions (batches)──▶ Scala/Tapir backend ─�
 
 Requirements: Docker, JDK 21 (Ox needs virtual threads), sbt 2.x launcher (`brew install sbt`), Node 18+ (simulator only).
 
-sbt 2 runs as a background server with a thin client: commands like `sbt run` connect to it; stop it with `sbt shutdown`.
+sbt 2 runs as a background server with a thin client: `sbt` commands connect to it; stop it with `sbt shutdown`.
 
 ```bash
 # 1. database
 cd infra && docker compose up -d db && cd ..
 
-# 2. backend (http://localhost:8080)
-cd backend
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-sbt run
+# 2. backend (http://localhost:8080): builds with sbt, runs with plain java; Ctrl+C stops it
+backend/run.sh
 ```
+
+Use `backend/run.sh` rather than `sbt run`: sbt 2 runs the app from copies of its jars in
+`target/bg-jobs`, which can disappear under a running server (the map then fails with 500).
+After changing backend code, stop it and run the script again.
 
 Open <http://localhost:8080/index.html>.
 
