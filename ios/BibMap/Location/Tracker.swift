@@ -20,6 +20,7 @@ final class Tracker: ObservableObject {
     private var task: Task<Void, Never>?
     private var lastKept: CLLocation?
     private var lastRawFixDate: Date?
+    private var isStill = false
 
     private enum Keys {
         static let token = "token"
@@ -49,6 +50,7 @@ final class Tracker: ObservableObject {
         session = CLBackgroundActivitySession()
         lastKept = nil
         lastRawFixDate = nil
+        isStill = false
         keptCount = 0
         isTracking = true
         AppLog.write("START token=\(token) config=\(config.summary) overrides=\(TrackingConfig.hasOverrides) battery=\(batteryText)")
@@ -80,7 +82,15 @@ final class Tracker: ObservableObject {
         do {
             for try await update in CLLocationUpdate.liveUpdates(.fitness) {
                 if Task.isCancelled { break }
+                if Self.isStationary(update) {
+                    stationaryStarted(update.location ?? lastFix)
+                    continue
+                }
                 guard let location = update.location else { continue }
+                if isStill {
+                    isStill = false
+                    AppLog.write("MOVING again")
+                }
                 handle(location)
             }
         } catch {
@@ -118,6 +128,35 @@ final class Tracker: ObservableObject {
             speed: loc.speed >= 0 ? loc.speed : nil,
             battery: battery >= 0 ? Double(battery) : nil)
         Uploader.shared.refreshPending()
+    }
+
+    private static func isStationary(_ update: CLLocationUpdate) -> Bool {
+        if #available(iOS 18.0, *) { return update.stationary }
+        return update.isStationary
+    }
+
+    /// iOS says the phone is not moving and pauses updates until it moves; the app may be suspended meanwhile.
+    /// Store one fix marked stationary and send it now, so the organizer sees "standing" instead of "no signal".
+    private func stationaryStarted(_ loc: CLLocation?) {
+        guard !isStill else { return }
+        isStill = true
+        AppLog.write("STATIONARY: iOS paused GPS until the phone moves")
+        guard let loc else { return }
+        let battery = UIDevice.current.batteryLevel
+        let now = Date()
+        lastKept = loc
+        keptCount += 1
+        PositionStore.shared.append(
+            token: savedToken,
+            // timestamped now (not at the last fix) so it is newer than anything already sent
+            ts: Int64(max(now, loc.timestamp).timeIntervalSince1970 * 1000),
+            lat: loc.coordinate.latitude,
+            lon: loc.coordinate.longitude,
+            acc: loc.horizontalAccuracy >= 0 ? loc.horizontalAccuracy : nil,
+            speed: 0,
+            battery: battery >= 0 ? Double(battery) : nil,
+            stationary: true)
+        Uploader.shared.flushNow()
     }
 
     private var batteryText: String {
