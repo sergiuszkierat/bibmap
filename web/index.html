@@ -22,11 +22,13 @@
     li { padding: 4px 0; border-top: 1px solid #eee; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
     li .meta { color: #666; font-size: 12px; white-space: nowrap; }
     li.stale .meta { color: #c0392b; }
+    li.still .meta { color: #b7791f; }
     .bib {
       background: #1a9a4a; color: #fff; font-weight: 600; font-size: 12px;
       padding: 2px 6px; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
       white-space: nowrap;
     }
+    .bib.still { background: #e0a100; }
     .bib.stale { background: #999; }
   </style>
 </head>
@@ -63,6 +65,14 @@
 
   const people = new Map(); // token -> { pos, marker, el, track: [{lon,lat,ts},...] }
   let fitted = false;
+
+  // "12 min" — how long since ts, without the "temu" suffix.
+  function duration(ts) {
+    const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (s < 60) return s + ' s';
+    if (s < 3600) return Math.round(s / 60) + ' min';
+    return Math.round(s / 3600) + ' h';
+  }
 
   function ago(ts) {
     const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
@@ -129,14 +139,17 @@
     const list = document.getElementById('list');
     list.innerHTML = '';
     [...people.values()].sort((a, b) => a.pos.token.localeCompare(b.pos.token)).forEach(p => {
-      const stale = Date.now() - p.pos.ts > STALE_AFTER_MS;
+      // Standing still: the phone said so, and iOS paused GPS until it moves; not a lost signal.
+      const still = !!p.pos.stationary;
+      const stale = !still && Date.now() - p.pos.ts > STALE_AFTER_MS;
+      p.el.classList.toggle('still', still);
       p.el.classList.toggle('stale', stale);
       const li = document.createElement('li');
-      li.className = stale ? 'stale' : '';
+      li.className = still ? 'still' : stale ? 'stale' : '';
       const battery = p.pos.battery != null ? ' · 🔋' + Math.round(p.pos.battery * 100) + '%' : '';
       li.innerHTML = '<span></span><span class="meta"></span>';
       li.children[0].textContent = p.pos.token;
-      li.children[1].textContent = ago(p.pos.ts) + battery;
+      li.children[1].textContent = (still ? 'stoi od ' + duration(p.pos.ts) : ago(p.pos.ts)) + battery;
       li.onclick = () => map.flyTo({ center: [p.pos.lon, p.pos.lat], zoom: 15 });
       list.appendChild(li);
     });
