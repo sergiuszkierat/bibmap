@@ -21,7 +21,7 @@ final class Tracker: ObservableObject {
     private var lastKept: CLLocation?
     private var lastRawFixDate: Date?
     private var isStill = false
-    /// Set when the phone starts moving after a stop: the next kept fix is uploaded right away.
+    /// Set on Start and when the phone moves again after a stop: the next kept fix is uploaded right away.
     private var flushOnNextKept = false
 
     private enum Keys {
@@ -53,7 +53,8 @@ final class Tracker: ObservableObject {
         lastKept = nil
         lastRawFixDate = nil
         isStill = false
-        flushOnNextKept = false
+        // Send the first good fix right away, so the participant sees themselves on the map within seconds.
+        flushOnNextKept = true
         keptCount = 0
         isTracking = true
         AppLog.write("START token=\(token) config=\(config.summary) overrides=\(TrackingConfig.hasOverrides) battery=\(batteryText)")
