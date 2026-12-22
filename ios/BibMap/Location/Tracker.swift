@@ -21,6 +21,8 @@ final class Tracker: ObservableObject {
     private var lastKept: CLLocation?
     private var lastRawFixDate: Date?
     private var isStill = false
+    /// Set when the phone starts moving after a stop: the next kept fix is uploaded right away.
+    private var flushOnNextKept = false
 
     private enum Keys {
         static let token = "token"
@@ -51,6 +53,7 @@ final class Tracker: ObservableObject {
         lastKept = nil
         lastRawFixDate = nil
         isStill = false
+        flushOnNextKept = false
         keptCount = 0
         isTracking = true
         AppLog.write("START token=\(token) config=\(config.summary) overrides=\(TrackingConfig.hasOverrides) battery=\(batteryText)")
@@ -89,6 +92,7 @@ final class Tracker: ObservableObject {
                 guard let location = update.location else { continue }
                 if isStill {
                     isStill = false
+                    flushOnNextKept = true
                     AppLog.write("MOVING again")
                 }
                 handle(location)
@@ -127,7 +131,13 @@ final class Tracker: ObservableObject {
             acc: loc.horizontalAccuracy,
             speed: loc.speed >= 0 ? loc.speed : nil,
             battery: battery >= 0 ? Double(battery) : nil)
-        Uploader.shared.refreshPending()
+        if flushOnNextKept {
+            // Moving again after a stop: tell the organizer now, not at the next regular upload.
+            flushOnNextKept = false
+            Uploader.shared.flushNow()
+        } else {
+            Uploader.shared.refreshPending()
+        }
     }
 
     private static func isStationary(_ update: CLLocationUpdate) -> Bool {
