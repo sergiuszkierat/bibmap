@@ -6,10 +6,29 @@ Prototype built as an AI-assisted coding experiment: code written by an AI agent
 Target product: a self-serve panel for **organizers** (whole field on the map, alerts, statuses).
 This prototype covers the riskiest part first: **does background GPS on a phone hold up for hours?**
 
-```
-iPhone app ──POST /api/positions (batches)──▶ Scala/Tapir backend ──▶ PostGIS
-                                                   │
-                         browser map ◀──WebSocket /api/live──┘
+```mermaid
+flowchart LR
+    subgraph phone["📱 iPhone app"]
+        direction LR
+        gps["Background GPS"] --> buffer[("SQLite buffer")]
+    end
+    sim["🏃 Runner simulator"]
+    api["Scala / Tapir backend"]
+    db[("PostGIS")]
+    map["🗺️ Organizer map<br/>(browser)"]
+
+    buffer -->|"POST /api/positions<br/>(batches)"| api
+    sim -.->|"same API, for testing"| api
+    api <--> db
+    api -->|"WebSocket /api/live"| map
+
+    classDef client fill:#e3f4e8,stroke:#1a9a4a,color:#12351f
+    classDef server fill:#e6eefb,stroke:#3b6fc4,color:#14284a
+    classDef test fill:#f4f4f4,stroke:#999,color:#333,stroke-dasharray:4 3
+    class gps,buffer,map client
+    class api,db server
+    class sim test
+    style phone fill:transparent,stroke:#1a9a4a
 ```
 
 ## Repository
