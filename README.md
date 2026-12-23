@@ -114,6 +114,8 @@ Backend tests call the real API over HTTP and WebSocket and need Docker: they st
 the dev database and a running backend are not touched. They also check that `api/openapi.yaml` is up to date.
 To run only them, use `cd backend && sbt testFull`; plain `sbt test` may just repeat a cached result.
 
+GitHub Actions runs `./test.sh` on every push to `master` (except changes only in `ios/` or `.md` files) and on pull requests.
+
 Config (env vars): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `PORT` (8080), `WEB_DIR` (`../web`).
 
 Regenerate the API contract after changing endpoints:
@@ -232,4 +234,3 @@ Write results into the table (battery % per hour, gaps from the log).
 
 **Quality**
 - Automated tests for the iOS app and for the panel in a browser.
-- CI on every push (`./test.sh`).

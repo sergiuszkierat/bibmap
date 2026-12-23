@@ -1,0 +1,37 @@
+# Runs ./test.sh: panel, race model and backend. The iOS app has no automated tests yet, so it is not built here.
+name: Tests
+
+on:
+  push:
+    branches: [master]
+    paths-ignore: ['ios/**', '**.md'] # nothing there is tested; saves minutes
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: # a newer push cancels the run of the older one
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest # has Docker, needed for the throwaway PostGIS
+    timeout-minutes: 15
+    steps:
+      # Actions are pinned to commits, so a moved tag cannot change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+      - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895 # v1.6.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+          package-manager-cache: false # no npm dependencies
+      - run: ./test.sh
