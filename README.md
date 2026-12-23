@@ -199,6 +199,7 @@ Write results into the table (battery % per hour, gaps from the log).
 | Screen locked, running, no server | 20 s / 60 s | 53 min | 95% → 95% (5% steps) | too short to tell | none over 45 s while moving; 120 s + 101 s while hardly moving | accuracy 3–5 m; iOS did not report standing still |
 | Screen locked, walking | 60 s / 300 s | | | | | |
 | Heavy use of other apps | 20 s / 60 s | | | | | |
+| Short walk, standing for about 4 min, phone in a pocket | 20 s / 60 s | 6 min | | | 153 s while standing (silent on purpose) | the app's own rule reported standing after 90 s; iOS did not report it |
 | App swiped away (force quit) | 20 s / 60 s | | | | | does iOS resume? |
 | Airplane mode 15 min | 20 s / 60 s | | | | | gap backfilled? |
 | Low Power Mode | 20 s / 60 s | | | | | |
