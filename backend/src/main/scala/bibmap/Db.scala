@@ -6,7 +6,7 @@ import java.sql.{Connection, ResultSet, Timestamp}
 import scala.collection.mutable.ListBuffer
 import scala.util.Using
 
-/** Plain JDBC on purpose: the prototype has three queries. */
+/** Plain JDBC on purpose: the prototype has only a few queries. */
 class Db(url: String, user: String, password: String) extends AutoCloseable:
   private val ds =
     val cfg = HikariConfig()
@@ -23,6 +23,8 @@ class Db(url: String, user: String, password: String) extends AutoCloseable:
     Using.resource(c.createStatement()): st =>
       st.execute("alter table positions add column if not exists stationary boolean not null default false")
       st.execute("alter table positions add column if not exists finished boolean not null default false")
+      // One race at a time for now, so at most one row.
+      st.execute("create table if not exists race (id int primary key check (id = 1), started_at timestamptz, speed double precision not null)")
 
   /** Inserts the batch, skipping fixes already stored (same token + ts). Returns how many were new. */
   def insert(batch: PositionBatch): Int = withConn: c =>
@@ -64,6 +66,21 @@ class Db(url: String, user: String, password: String) extends AutoCloseable:
       st.setString(1, token)
       st.setInt(2, hours)
       readAll(st.executeQuery())
+
+  def race(): RaceClock = withConn: c =>
+    Using.resource(c.createStatement()): st =>
+      val rs = st.executeQuery("select started_at, speed from race")
+      if rs.next() then RaceClock(Option(rs.getTimestamp("started_at")).map(_.getTime), rs.getDouble("speed"))
+      else RaceClock(None)
+
+  def setRace(r: RaceClock): Unit = withConn: c =>
+    val sql =
+      """insert into race (id, started_at, speed) values (1, ?, ?)
+        |on conflict (id) do update set started_at = excluded.started_at, speed = excluded.speed""".stripMargin
+    Using.resource(c.prepareStatement(sql)): st =>
+      st.setTimestamp(1, r.startedAt.map(Timestamp(_)).orNull)
+      st.setDouble(2, r.speed)
+      st.executeUpdate()
 
   private def readAll(rs: ResultSet): List[LivePosition] =
     val out = ListBuffer.empty[LivePosition]

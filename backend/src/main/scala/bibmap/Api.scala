@@ -38,7 +38,18 @@ object Api:
       .out(webSocketBody[String, CodecFormat.TextPlain, LivePosition, CodecFormat.Json](OxStreams))
       .description("WebSocket: every newly accepted position, as JSON. Messages from the client are ignored.")
 
+  val getRace: PublicEndpoint[Unit, Unit, RaceClock, Any] =
+    base.get.in("race").out(jsonBody[RaceClock]).description("Race clock: when the race started.")
+
+  val putRace: PublicEndpoint[RaceClock, (StatusCode, String), RaceClock, Any] =
+    base.put
+      .in("race")
+      .in(jsonBody[RaceClock])
+      .out(jsonBody[RaceClock])
+      .errorOut(statusCode.and(stringBody))
+      .description("Starts the race clock, or resets it when `startedAt` is absent.")
+
   val health: PublicEndpoint[Unit, Unit, String, Any] =
     base.get.in("health").out(stringBody)
 
-  val all = List(postPositions, latest, track, live, health)
+  val all = List(postPositions, latest, track, live, getRace, putRace, health)

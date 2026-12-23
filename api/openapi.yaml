@@ -92,6 +92,45 @@ paths:
             text/plain:
               schema:
                 type: string
+  /api/race:
+    get:
+      description: 'Race clock: when the race started.'
+      operationId: getApiRace
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RaceClock'
+    put:
+      description: Starts the race clock, or resets it when `startedAt` is absent.
+      operationId: putApiRace
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RaceClock'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RaceClock'
+        '400':
+          description: 'Invalid value for: body'
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
   /api/health:
     get:
       operationId: getApiHealth
@@ -191,3 +230,15 @@ components:
           type: boolean
         finished:
           type: boolean
+    RaceClock:
+      title: RaceClock
+      type: object
+      required:
+      - speed
+      properties:
+        startedAt:
+          type: integer
+          format: int64
+        speed:
+          type: number
+          format: double

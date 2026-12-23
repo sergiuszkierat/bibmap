@@ -35,9 +35,17 @@ case class LivePosition(
     finished: Boolean
 ) derives Codec.AsObject, Schema
 
+/** The race clock. `startedAt`: the gun, epoch milliseconds (UTC); absent = not started.
+  * `speed`: 1 for a real race; the simulator replays races faster than real time.
+  */
+case class RaceClock(startedAt: Option[Long], speed: Double = 1) derives Codec.AsObject, Schema
+
 object Validation:
   private val TokenPattern = "^[A-Za-z0-9_-]{1,64}$".r
   val MaxBatch = 1000
+
+  def validate(r: RaceClock): Either[String, RaceClock] =
+    if r.speed > 0 && r.speed <= 1000 then Right(r) else Left("speed must be above 0 and at most 1000")
 
   def validate(b: PositionBatch): Either[String, PositionBatch] =
     if !TokenPattern.matches(b.token) then Left("token must be 1-64 chars: letters, digits, '-' or '_'")

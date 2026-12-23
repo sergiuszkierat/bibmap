@@ -41,6 +41,12 @@ object Main:
 
     val latest = Api.latest.handleSuccess(hours => db.latest(hours))
     val track = Api.track.handleSuccess((token, hours) => db.track(token, hours))
+    val getRace = Api.getRace.handleSuccess(_ => db.race())
+    val putRace = Api.putRace.handle: race =>
+      Validation.validate(race).left.map(err => (StatusCode.BadRequest, err)).map: r =>
+        db.setRace(r)
+        log.info(s"race clock: startedAt=${r.startedAt.getOrElse("-")} speed=${r.speed}")
+        r
     val health = Api.health.handleSuccess(_ => "ok")
 
     val live = Api.live.handleSuccess: _ =>
@@ -62,6 +68,6 @@ object Main:
       NettySyncServer()
         .host("0.0.0.0")
         .port(port)
-        .addEndpoints(List(postPositions, latest, track, live, health, web))
+        .addEndpoints(List(postPositions, latest, track, live, getRace, putRace, health, web))
         .startAndWait()
     finally db.close()
