@@ -44,7 +44,7 @@ flowchart LR
 
 ## Run locally
 
-Requirements: Docker, JDK 21 (Ox needs virtual threads), sbt 2.x launcher (`brew install sbt`), Node 18+ (simulator only).
+Requirements: Docker, JDK 21 (Ox needs virtual threads), sbt 2.x launcher (`brew install sbt`), Node 20+ (simulators and tests).
 
 sbt 2 runs as a background server with a thin client: `sbt` commands connect to it; stop it with `sbt shutdown`.
 
@@ -69,7 +69,21 @@ node tools/simulate.mjs http://localhost:8080 5 2           # 5 runners, a fix e
 node tools/simulate.mjs http://localhost:8080 200 5 mixed   # some stand still, lose signal or finish
 ```
 
-Test the participant state logic (`web/state.js`), no install needed:
+Load test: replay a real half marathon in which every runner uses the app. The field is built from the
+finish times of Półmaraton Wiązowski 2026 (3369 finishers, 17 who gave up; times only, no names).
+Phones behave like the real app: a fix every 20 s, an upload every 60 s.
+
+```bash
+node tools/simulate-race.mjs                       # 3386 runners from the 60th minute, 90 s, then PASS / FAIL
+node tools/simulate-race.mjs --runners 5000        # the entry limit of the 2027 race
+node tools/simulate-race.mjs --at 0 --duration 0   # watch the whole race from the gun, Ctrl+C stops
+```
+
+Stops, lost signal and where runners gave up are made up, because results do not say. The course is
+approximate, built from OpenStreetMap roads (© OpenStreetMap contributors, ODbL).
+Remove the runners afterwards: `delete from positions where token like 'HM%'`.
+
+Test the participant state logic (`web/state.js`) and the race model, no install needed:
 
 ```bash
 npm --prefix web test
@@ -177,7 +191,7 @@ Write results into the table (battery % per hour, gaps from the log).
 - Authentication: organizer accounts and per-participant tokens; today anyone who knows the URL can read and post positions.
 - Position data retention and deletion after the event (GDPR).
 - Public HTTPS deployment.
-- Load test with hundreds of simulated runners.
+- Load test on a public server; so far it only ran locally, with the server and the phones on one machine.
 
 **Quality**
 - Automated tests for the API and the iOS app (the map state logic has them) and a single `test.sh`.
