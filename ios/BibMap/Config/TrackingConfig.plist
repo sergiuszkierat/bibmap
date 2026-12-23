@@ -16,7 +16,7 @@
   <key>heartbeatSec</key>        <real>30</real>
   <key>maxAccuracyM</key>        <real>50</real>
   <key>lowBatteryPercent</key>   <real>20</real>
-  <key>lowBatterySampleSec</key> <real>60</real>
-  <key>lowBatteryUploadSec</key> <real>300</real>
+  <key>lowBatterySampleSec</key> <real>30</real>
+  <key>lowBatteryUploadSec</key> <real>60</real>
 </dict>
 </plist>

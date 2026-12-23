@@ -179,7 +179,7 @@ Defaults in `TrackingConfig.plist`; Debug builds can override them on the ⚙︎
 | `heartbeatSec` | 30 | …but still keep one every N s, as long as iOS keeps sending fixes. Together with `uploadIntervalSec` it must stay under the 2 minutes after which the map shows "no signal" |
 | `maxAccuracyM` | 50 | drop fixes worse than this (e.g. cold start after a gap) |
 | `lowBatteryPercent` | 20 | below this use the low-battery values: |
-| `lowBatterySampleSec` / `lowBatteryUploadSec` | 60 / 300 | |
+| `lowBatterySampleSec` / `lowBatteryUploadSec` | 30 / 60 | the same 2-minute limit applies; a slower upload would make low-battery phones look lost |
 
 On iOS `liveUpdates` delivers ~1 fix/s while moving and **has no interval setting**: `sampleIntervalSec` only thins fixes inside the app (less data), it does not let the GPS sleep. The main battery lever is `uploadIntervalSec` (fewer radio wake-ups).
 
