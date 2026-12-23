@@ -1,4 +1,4 @@
-// Pure race model used by simulate-race.mjs: a course, and runners made from real finish times.
+// Pure race model used by 2026_halfmarathon_wiazowna.mjs: a course, and runners made from real finish times.
 const EARTH_M = 111_195;
 
 /** points: [[lat, lon], ...]; returns the length in metres and a position for any distance along the course. */

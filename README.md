@@ -74,10 +74,10 @@ finish times of Półmaraton Wiązowski 2026 (3369 finishers, 17 who gave up; ti
 Phones behave like the real app: a fix every 20 s, an upload every 60 s.
 
 ```bash
-node tools/simulate-race.mjs                       # 3386 runners from the 60th minute, 90 s, then PASS / FAIL
-node tools/simulate-race.mjs --runners 5000        # the entry limit of the 2027 race
-node tools/simulate-race.mjs --at 0 --duration 0   # watch the whole race from the gun, Ctrl+C stops
-node tools/simulate-race.mjs --at 0 --duration 0 --speed 20   # the same in about 10 minutes, for a demo
+node tools/2026_halfmarathon_wiazowna.mjs                       # 3386 runners from the 60th minute, 90 s, then PASS / FAIL
+node tools/2026_halfmarathon_wiazowna.mjs --runners 5000        # the entry limit of the 2027 race
+node tools/2026_halfmarathon_wiazowna.mjs --at 0 --duration 0   # watch the whole race from the gun, Ctrl+C stops
+node tools/2026_halfmarathon_wiazowna.mjs --at 0 --duration 0 --speed 20   # the same in about 10 minutes, for a demo
 ```
 
 Stops, lost signal and where runners gave up are made up, because results do not say. The course is

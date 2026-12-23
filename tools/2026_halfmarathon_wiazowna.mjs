@@ -2,10 +2,10 @@
 // runner uses the app. Phones behave like the real one: a fix every 20 s, an upload every 60 s,
 // one marked fix when standing or finished.
 //
-//   node tools/simulate-race.mjs                          # all 3386 runners, 60th minute of the race, runs 90 s
-//   node tools/simulate-race.mjs --runners 5000           # the entry limit
-//   node tools/simulate-race.mjs --runners 500 --at 0 --duration 0    # from the gun, until Ctrl+C
-//   node tools/simulate-race.mjs --at 0 --duration 0 --speed 20       # for a demo: the whole race in about 10 minutes
+//   node tools/2026_halfmarathon_wiazowna.mjs                          # all 3386 runners, 60th minute of the race, runs 90 s
+//   node tools/2026_halfmarathon_wiazowna.mjs --runners 5000           # the entry limit
+//   node tools/2026_halfmarathon_wiazowna.mjs --runners 500 --at 0 --duration 0    # from the gun, until Ctrl+C
+//   node tools/2026_halfmarathon_wiazowna.mjs --at 0 --duration 0 --speed 20       # for a demo: the whole race in about 10 minutes
 //
 // --speed also speeds up the phones, so 20 means 20 times more uploads per second.
 // Exits with 1 when any upload failed or p95 latency is over --max-p95 ms.
@@ -15,8 +15,8 @@ import { createClock, createCourse, createRunners, fixesBetween, progressAt, see
 
 const { values: o } = parseArgs({ options: {
   server: { type: 'string', default: 'http://localhost:8080' },
-  course: { type: 'string', default: new URL('./courses/wiazowna-half.json', import.meta.url).pathname },
-  results: { type: 'string', default: new URL('./courses/wiazowna-half-2026-times.json', import.meta.url).pathname },
+  course: { type: 'string', default: new URL('./courses/2026_halfmarathon_wiazowna.course.json', import.meta.url).pathname },
+  results: { type: 'string', default: new URL('./courses/2026_halfmarathon_wiazowna.times.json', import.meta.url).pathname },
   runners: { type: 'string' },                  // default: as many as in the results
   at: { type: 'string', default: '60' },        // minute of the race to begin with
   duration: { type: 'string', default: '90' },  // seconds; 0 = until Ctrl+C
@@ -85,7 +85,7 @@ const elapsed = () => (Date.now() - startedAt) / 1000;
 // The first round is squeezed into 15 s to fill the map, then everyone keeps their own 60 s rhythm.
 runners.forEach((r, i) => { r.next = (i / runners.length) * 15; r.phase = ((i * 7919) % runners.length) / runners.length; });
 
-console.log(`${name}: ${(course.length / 1000).toFixed(2)} km, ${runners.length} runners, minute ${at}, speed ${speed}x → ${o.server}`);
+console.log(`2026_halfmarathon_wiazowna – ${name}: ${(course.length / 1000).toFixed(2)} km, ${runners.length} runners, minute ${at}, speed ${speed}x → ${o.server}`);
 const report = () => console.log(
   `${elapsed().toFixed(0).padStart(4)} s  race minute ${(now() / 60).toFixed(0)}  uploads ${sent}  fixes ${fixes}  failed ${failed}  in flight ${inFlight}`);
 const reporter = setInterval(report, 15_000);

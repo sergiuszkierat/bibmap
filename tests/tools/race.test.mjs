@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createClock, createCourse, createRunners, finishTime, fixesBetween, progressAt, seededRandom } from '../../tools/race.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL(`../../tools/courses/${file}`, import.meta.url)));
-const { points } = read('wiazowna-half.json');
-const results = read('wiazowna-half-2026-times.json');
+const { points } = read('2026_halfmarathon_wiazowna.course.json');
+const results = read('2026_halfmarathon_wiazowna.times.json');
 const course = createCourse(points);
 const runner = extra => ({ token: 'X', delay: 10, runTime: 6000, stop: null, lostAt: Infinity, quitAt: Infinity, battery: 1, ...extra });
 
