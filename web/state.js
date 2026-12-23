@@ -32,6 +32,14 @@ export function formatDuration(ms) {
   return min % 60 === 0 ? `${min / 60} h` : `${Math.floor(min / 60)} h ${min % 60} min`;
 }
 
+/** Time since the gun as on a race clock, "1:02:03"; null before the start. `speed` > 1 only in simulations. */
+export function raceTime({ startedAt, speed = 1 }, now) {
+  if (startedAt == null) return null;
+  const s = Math.max(0, Math.floor((now - startedAt) * speed / 1000));
+  const two = n => String(n).padStart(2, '0');
+  return `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+}
+
 const clock = ts => new Date(ts).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
 
 /** Text next to the bib in the panel. */

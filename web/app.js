@@ -1,13 +1,14 @@
 // Organizer map: live positions, panel with state counters, search and one selected track.
 /* global maplibregl */
 import {
-  stateOf, needsAttention, isNewer, statusText, markerLabel, countStates, sortForPanel, matches, segments,
+  stateOf, needsAttention, isNewer, statusText, markerLabel, countStates, sortForPanel, matches, segments, raceTime,
 } from './state.js';
 
 const RENDER_EVERY_MS = 1000;       // the panel is rebuilt at most this often, however many fixes arrive
 const TRACK_REFRESH_MS = 5000;      // the selected track is re-read at most this often
 const COMPACT_FROM = 30;            // with more visible participants than this...
 const COMPACT_BELOW_ZOOM = 15.5;    // ...labels turn into dots below this zoom
+const RACE_REFRESH_MS = 5000;       // how soon other open panels notice the start or a reset
 const LOW_BATTERY = 0.2;
 
 const $ = id => document.getElementById(id);
@@ -215,6 +216,45 @@ $('collapse').onclick = () => {
   $('collapse').setAttribute('aria-expanded', !collapsed);
 };
 
+// ---- race clock and time of day
+
+let race = null; // { startedAt, speed } as stored on the server; null until read
+
+function showClocks() {
+  const now = Date.now();
+  $('day-time').textContent = new Date(now).toLocaleTimeString('pl-PL');
+  $('race-time').textContent = (race && raceTime(race, now)) ?? '–:––:––';
+}
+
+function setRace(value) {
+  race = value;
+  const started = race.startedAt != null;
+  $('race-label').textContent = started && race.speed !== 1 ? `Czas biegu (symulacja ×${race.speed})` : 'Czas biegu';
+  $('race-button').hidden = false;
+  $('race-button').textContent = started ? 'Wyzeruj czas biegu' : 'Start biegu';
+  showClocks();
+}
+
+async function loadRace() {
+  try {
+    const res = await fetch('/api/race');
+    if (res.ok) setRace(await res.json());
+  } catch { /* offline: the clock keeps running, the next read corrects it */ }
+}
+
+$('race-button').onclick = async () => {
+  const started = race.startedAt != null;
+  if (started && !confirm('Wyzerować czas biegu? Zniknie u wszystkich, którzy mają otwarty panel.')) return;
+  const startedAt = started ? null : Date.now(); // the moment of the click, not of the server's answer
+  try {
+    const res = await fetch('/api/race', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ startedAt, speed: 1 }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    setRace(await res.json());
+  } catch { alert('Nie udało się zapisać czasu biegu. Spróbuj jeszcze raz.'); }
+};
+
 // ---- live connection
 
 function setStatus(ok, text) {
@@ -233,7 +273,7 @@ function connect() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${proto}://${location.host}/api/live`);
   // Read the current state after every (re)connect: fixes sent while disconnected are not replayed.
-  ws.onopen = () => { setStatus(true, 'na żywo'); loadLatest(); };
+  ws.onopen = () => { setStatus(true, 'na żywo'); loadLatest(); loadRace(); };
   ws.onmessage = e => upsert(JSON.parse(e.data));
   ws.onclose = () => { setStatus(false, 'rozłączono – ponawiam…'); setTimeout(connect, 3000); };
 }
@@ -250,4 +290,7 @@ map.on('load', () => {
 
 render();
 connect();
+showClocks();
+setInterval(showClocks, 200);
+setInterval(loadRace, RACE_REFRESH_MS);
 setInterval(scheduleRender, RENDER_EVERY_MS); // "x s temu" and "brak sygnału" change without new fixes

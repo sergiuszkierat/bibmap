@@ -15,7 +15,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-syst
 #status::before { content: "● "; color: var(--stale); }
 #status.ok::before { color: var(--moving); }
 #collapse { border: 0; background: none; font-size: 14px; color: #666; cursor: pointer; padding: 4px 6px; }
-#panel.collapsed > :not(header) { display: none; }
+#panel.collapsed > :not(header, #clocks) { display: none; }
+
+/* Like the clock on the lead car; stays visible when the panel is collapsed. */
+#clocks {
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px 10px; flex-shrink: 0;
+  margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #14181c; color: #aeb6be;
+}
+#clocks span { display: block; font-size: 11px; }
+#clocks b { font-size: 25px; line-height: 1.15; font-variant-numeric: tabular-nums; color: #fff; }
+#clocks #race-time { color: #ffc72c; }
+#race-button {
+  grid-column: 1 / -1; font: inherit; font-size: 13px; padding: 5px; cursor: pointer;
+  border: 1px solid #56606a; border-radius: 6px; background: none; color: #fff;
+}
+#race-button:hover { background: #2a3138; }
+#race-button[hidden] { display: none; }
 
 #filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0; }
 #filters button {

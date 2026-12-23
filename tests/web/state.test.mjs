@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   STALE_AFTER_MS, TRACK_GAP_MS, stateOf, isNewer, formatDuration, statusText, markerLabel,
-  countStates, sortForPanel, matches, segments,
+  countStates, sortForPanel, matches, segments, raceTime,
 } from '../../web/state.js';
 
 const NOW = Date.UTC(2026, 11, 23, 12, 0, 0);
@@ -10,6 +10,15 @@ const MIN = 60_000;
 const pos = (token, agoMs, extra = {}) =>
   ({ token, ts: NOW - agoMs, lat: 52, lon: 21, battery: 0.7, stationary: false, finished: false, ...extra });
 const tokens = list => list.map(p => p.token);
+
+test('race clock', () => {
+  assert.equal(raceTime({ startedAt: null }, NOW), null);
+  assert.equal(raceTime({}, NOW), null); // the server leaves out an empty startedAt or sends null
+  assert.equal(raceTime({ startedAt: NOW }, NOW), '0:00:00');
+  assert.equal(raceTime({ startedAt: NOW - 3_723_999, speed: 1 }, NOW), '1:02:03');
+  assert.equal(raceTime({ startedAt: NOW - 180_000, speed: 20 }, NOW), '1:00:00');
+  assert.equal(raceTime({ startedAt: NOW + 5000 }, NOW), '0:00:00'); // clocks of two computers differ a little
+});
 
 test('recent fix: moving', () => assert.equal(stateOf(pos('1', 5000), NOW), 'moving'));
 
