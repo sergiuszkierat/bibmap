@@ -125,6 +125,34 @@ Write results into the table (battery % per hour, gaps from the log).
 | Low Power Mode | 20 s / 60 s | | | | | |
 | Stationary 10 min | 20 s / 60 s | | | | | heartbeat only? |
 
-## Not in the prototype (yet)
+## Future development ideas / to do
 
-Events, participants, QR join, organizer panel, alerts, auth, Android, server-side config. See the product plan.
+**Organizer map**
+- Panel that stays usable with 200+ participants: state counters as filters, search by bib, scrollable list.
+- Problems first: no signal, then standing still, longest first.
+- Show the track only for the selected participant; plain dots instead of labels when zoomed out.
+- Alerts: standing too long, no signal, low battery, off course.
+- Public spectator view, separate from the organizer view.
+
+**Events**
+- Events with a GPX course, participants and bib numbers.
+- Progress along the course: distance covered, order on course, estimated finish.
+- Join by QR code or link instead of typing a code.
+- Orienteering and other free-route formats; the MVP covers fixed courses only.
+
+**Mobile apps**
+- Native Android app (foreground location service).
+- Measure battery use over several hours and tune the sampling and upload intervals.
+- Server-side tracking configuration per event.
+- TestFlight distribution for pilot events.
+
+**Backend and operations**
+- Authentication: organizer accounts and per-participant tokens; today anyone who knows the URL can read and post positions.
+- Position data retention and deletion after the event (GDPR).
+- Public HTTPS deployment.
+- Load test with hundreds of simulated runners.
+
+**Quality**
+- Automated tests for participant states (map, API, iOS) and a single `test.sh`.
+- Simulator scenarios: standing, lost signal, finished.
+- CI on every push.
