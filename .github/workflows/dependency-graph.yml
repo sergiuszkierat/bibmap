@@ -1,0 +1,37 @@
+# Sends the backend's sbt dependencies, also the indirect ones, to GitHub, which cannot read build.sbt itself.
+# Dependabot alerts about known vulnerabilities need this list.
+name: Dependency graph
+
+on:
+  push:
+    branches: [master] # never on pull requests: this job may write to the repository
+    paths: ['backend/build.sbt', 'backend/project/**', '.github/workflows/dependency-graph.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write # required by the dependency submission API
+
+concurrency:
+  group: dependency-graph-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to commits, so a moved tag cannot change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+      - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895 # v1.6.1
+      # No sbt step before this one: with sbt 2 the action would reuse its server and not find the token.
+      - uses: scalacenter/sbt-dependency-submission@d84eef4c09e633bcf5f113bcad7fd5e9af1baee9 # v3.2.3
+        with:
+          working-directory: backend
+          configs-ignore: scala-tool scala-doc-tool scala-repl-tool zinc-tool # build tools, not our dependencies
