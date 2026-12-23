@@ -176,7 +176,7 @@ Defaults in `TrackingConfig.plist`; Debug builds can override them on the ⚙︎
 | `sampleIntervalSec` | 20 | keep at most one fix per N s |
 | `uploadIntervalSec` | 60 | send the buffer every N s |
 | `minDistanceM` | 10 | skip fixes closer than this to the last kept one… |
-| `heartbeatSec` | 120 | …but still keep one every N s, as long as iOS keeps sending fixes |
+| `heartbeatSec` | 30 | …but still keep one every N s, as long as iOS keeps sending fixes. Together with `uploadIntervalSec` it must stay under the 2 minutes after which the map shows "no signal" |
 | `maxAccuracyM` | 50 | drop fixes worse than this (e.g. cold start after a gap) |
 | `lowBatteryPercent` | 20 | below this use the low-battery values: |
 | `lowBatterySampleSec` / `lowBatteryUploadSec` | 60 / 300 | |
