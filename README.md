@@ -1,7 +1,7 @@
 # BibMap
 
 Live GPS tracking of small sport events from participants' phones — no hardware trackers.
-Prototype built for SML **Vibe Kwartał** (code written by an AI agent, guided by a human).
+Prototype built as an AI-assisted coding experiment: code written by an AI agent, guided by a human.
 
 Target product: a self-serve panel for **organizers** (whole field on the map, alerts, statuses).
 This prototype covers the riskiest part first: **does background GPS on a phone hold up for hours?**
