@@ -35,6 +35,7 @@ flowchart LR
 
 ## Contents
 
+- [Demo](#demo)
 - [Screenshots](#screenshots)
 - [Repository](#repository)
 - [Run locally](#run-locally)
@@ -47,6 +48,12 @@ flowchart LR
   - [Configuration](#configuration)
 - [Field test plan](#field-test-plan)
 - [Future development ideas / to do](#future-development-ideas--to-do)
+
+## Demo
+
+An 86-second film: a simulated half marathon in the organizer panel, then the iPhone app. Captions in Polish, with music.
+
+https://github.com/user-attachments/assets/b43703dc-3bc8-4057-ae50-20eed509f569
 
 ## Screenshots
 
