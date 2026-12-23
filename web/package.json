@@ -2,5 +2,5 @@
   "name": "bibmap-web",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test ../tests/web/state.test.mjs ../tests/tools/race.test.mjs" }
+  "scripts": { "test": "node --test --test-reporter=spec ../tests/web/state.test.mjs ../tests/tools/race.test.mjs" }
 }

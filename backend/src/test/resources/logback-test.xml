@@ -1,0 +1,8 @@
+<configuration>
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder><pattern>%-5level %logger{20} - %msg%n</pattern></encoder>
+  </appender>
+  <!-- One test breaks the database on purpose; its stack trace would look like a failure. -->
+  <logger name="bibmap" level="OFF"/>
+  <root level="WARN"><appender-ref ref="STDOUT"/></root>
+</configuration>

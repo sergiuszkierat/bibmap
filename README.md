@@ -41,7 +41,8 @@ flowchart LR
 | `api/` | `openapi.yaml` generated from the Tapir endpoints – the contract for the apps |
 | `infra/` | `docker-compose.yml` (PostgreSQL + PostGIS) and the schema |
 | `tools/` | Simulators: fake runners on a loop and a replay of a real half marathon |
-| `tests/` | Node tests for the panel's state logic and the race model |
+| `tests/` | Node tests for the panel's state logic and the race model (backend tests are in `backend/src/test/`) |
+| `test.sh` | Runs all automated tests |
 
 ## Run locally
 
@@ -104,11 +105,14 @@ cd infra && docker compose exec -T db psql -U bibmap -d bibmap \
 
 ### Tests, configuration, API contract
 
-Test the participant state logic (`web/state.js`) and the race model, no install needed:
-
 ```bash
-npm --prefix web test
+./test.sh                # everything
+npm --prefix web test    # only the panel's state logic and the race model; nothing to install
 ```
+
+Backend tests call the real API over HTTP and WebSocket and need Docker: they start their own throwaway PostGIS, so
+the dev database and a running backend are not touched. They also check that `api/openapi.yaml` is up to date.
+To run only them, use `cd backend && sbt testFull`; plain `sbt test` may just repeat a cached result.
 
 Config (env vars): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `PORT` (8080), `WEB_DIR` (`../web`).
 
@@ -227,5 +231,5 @@ Write results into the table (battery % per hour, gaps from the log).
 - Load test on a public server; so far it only ran locally, with the server and the phones on one machine.
 
 **Quality**
-- Automated tests for the API and the iOS app (the panel's state logic and the race model have them) and a single `test.sh`.
-- CI on every push.
+- Automated tests for the iOS app and for the panel in a browser.
+- CI on every push (`./test.sh`).
