@@ -186,8 +186,9 @@ On iOS `liveUpdates` delivers ~1 fix/s while moving and **has no interval settin
 ## Field test plan
 
 Confirmed so far in short tests on an iPhone: tracking with the screen locked (about 10 minutes), standing still
-reported after about 1.5 minutes, and the buffer sent after the backend came back. Not measured yet: hours of
-tracking, battery use, LTE.
+reported after about 1.5 minutes, and the buffer sent after the backend came back. First outdoor run (2026-12-23,
+53 minutes, 7.4 km, server unreachable all the way): all 147 fixes reached the backend afterwards. Not measured yet:
+hours of tracking, battery use (iOS reports the level in 5% steps, so read the exact value in Settings), LTE.
 
 Write results into the table (battery % per hour, gaps from the log).
 
@@ -195,6 +196,7 @@ Write results into the table (battery % per hour, gaps from the log).
 |---|---|---|---|---|---|---|
 | Screen locked, walking | 5 s / 30 s | | | | | |
 | Screen locked, walking | 20 s / 60 s | | | | | |
+| Screen locked, running, no server | 20 s / 60 s | 53 min | 95% → 95% (5% steps) | too short to tell | none over 45 s while moving; 120 s + 101 s while hardly moving | accuracy 3–5 m; iOS did not report standing still |
 | Screen locked, walking | 60 s / 300 s | | | | | |
 | Heavy use of other apps | 20 s / 60 s | | | | | |
 | App swiped away (force quit) | 20 s / 60 s | | | | | does iOS resume? |
