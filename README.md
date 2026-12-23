@@ -4,7 +4,9 @@ Live GPS tracking of small sport events from participants' phones — no hardwar
 Prototype built as an AI-assisted coding experiment: code written by an AI agent, guided by a human.
 
 Target product: a self-serve panel for **organizers** (whole field on the map, alerts, statuses).
-This prototype covers the riskiest part first: **does background GPS on a phone hold up for hours?**
+This prototype starts with the riskiest question: **can an ordinary phone, locked and in a pocket, track a whole race?**
+So far one 53-minute run on an iPhone, with no fixes lost. Several hours, battery use and mobile data are
+[still to be tested](#field-test-plan).
 
 ```mermaid
 flowchart LR
