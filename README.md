@@ -33,6 +33,21 @@ flowchart LR
     style phone fill:transparent,stroke:#1a9a4a
 ```
 
+## Contents
+
+- [Screenshots](#screenshots)
+- [Repository](#repository)
+- [Run locally](#run-locally)
+  - [The panel](#the-panel)
+  - [Simulators](#simulators)
+  - [Tests, configuration, API contract](#tests-configuration-api-contract)
+- [API](#api)
+- [iOS app](#ios-app)
+  - [How it works](#how-it-works)
+  - [Configuration](#configuration)
+- [Field test plan](#field-test-plan)
+- [Future development ideas / to do](#future-development-ideas--to-do)
+
 ## Screenshots
 
 | | |
