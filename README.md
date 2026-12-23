@@ -146,6 +146,10 @@ Write results into the table (battery % per hour, gaps from the log).
 - Server-side tracking configuration per event.
 - TestFlight distribution for pilot events.
 
+**Hardware trackers**
+- Support dedicated GPS trackers alongside phones, for participants without a phone or for long events where the battery matters.
+- Ingest adapter that maps a tracker's protocol to the same positions model, with a device assigned to a bib number.
+
 **Backend and operations**
 - Authentication: organizer accounts and per-participant tokens; today anyone who knows the URL can read and post positions.
 - Position data retention and deletion after the event (GDPR).
