@@ -36,6 +36,17 @@ export function seededRandom(seed) {
   };
 }
 
+/**
+ * Maps wall-clock ms to race seconds from the gun and back. The race is at `atSec` at `startMs` and runs `speed` times
+ * faster than real time. Fixes get wall-clock timestamps, so the map sees a normal live race, only quicker.
+ */
+export function createClock(startMs, atSec, speed = 1) {
+  return {
+    raceTime: ms => atSec + (ms - startMs) / 1000 * speed,
+    wallTime: sec => Math.round(startMs + (sec - atSec) * 1000 / speed),
+  };
+}
+
 const MIN = 60;
 const START_GAP = 0.06; // seconds between runners crossing the start line: 3400 runners take 3.4 minutes
 

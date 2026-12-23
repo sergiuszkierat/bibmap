@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createCourse, createRunners, finishTime, fixesBetween, progressAt, seededRandom } from '../../tools/race.mjs';
+import { createClock, createCourse, createRunners, finishTime, fixesBetween, progressAt, seededRandom } from '../../tools/race.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL(`../../tools/courses/${file}`, import.meta.url)));
 const { points } = read('wiazowna-half.json');
@@ -71,6 +71,15 @@ test('standing: one stationary fix, silence, no progress, later finish', () => {
 test('lost signal: nothing after the moment of loss, not even the finish', () => {
   const all = fixesBetween(runner({ lostAt: 1000 }), 0, 20_000, 20);
   assert.ok(all.every(f => f.t <= 1000 && !f.finished));
+});
+
+test('clock: 20x speed moves the race faster, timestamps stay in real time', () => {
+  const clock = createClock(1_000_000, 3600, 20);
+  assert.equal(clock.raceTime(1_000_000), 3600);
+  assert.equal(clock.raceTime(1_003_000), 3660);
+  assert.equal(clock.wallTime(3660), 1_003_000);
+  assert.equal(clock.wallTime(3000), 970_000);
+  assert.equal(createClock(1_000_000, 3600).raceTime(1_060_000), 3660);
 });
 
 test('batches cover the race without gaps or duplicates', () => {
