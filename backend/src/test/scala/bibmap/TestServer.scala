@@ -6,7 +6,7 @@ import org.testcontainers.utility.{DockerImageName, MountableFile}
 import ox.supervised
 import sttp.tapir.server.netty.sync.NettySyncServer
 
-import java.nio.file.Path
+import java.nio.file.{Files, Path}
 import java.time.Duration
 import java.util.concurrent.{CompletableFuture, CountDownLatch, TimeUnit}
 import scala.util.control.NonFatal
@@ -16,8 +16,7 @@ private class PostgisContainer(image: String) extends GenericContainer[PostgisCo
 
 /** A throwaway PostGIS in Docker, created from the real infra/db/init.sql. Never touches the dev database. */
 class TestPostgres extends AutoCloseable:
-  // The same image as in infra/docker-compose.yml.
-  private val container = PostgisContainer("postgis/postgis:16-3.4")
+  private val container = PostgisContainer(TestPostgres.composeImage)
   container.withEnv("POSTGRES_DB", "bibmap").withEnv("POSTGRES_USER", "bibmap").withEnv("POSTGRES_PASSWORD", "bibmap")
   container.withCopyFileToContainer(
     MountableFile.forHostPath(Path.of("../infra/db/init.sql").toAbsolutePath.normalize),
@@ -40,6 +39,15 @@ class TestPostgres extends AutoCloseable:
     finally c.close()
 
   override def close(): Unit = container.stop()
+
+object TestPostgres:
+  /** The image from infra/docker-compose.yml, so the tests always run on the version used there. */
+  private def composeImage: String =
+    val file = Path.of("../infra/docker-compose.yml").toAbsolutePath.normalize
+    """(?m)^\s*image:\s*["']?(postgis/postgis:[^\s"'#]+)""".r
+      .findFirstMatchIn(Files.readString(file))
+      .map(_.group(1))
+      .getOrElse(throw IllegalStateException(s"No postgis/postgis image in $file"))
 
 /** The real server on a free port, running until closed. */
 class TestServer(routes: Routes) extends AutoCloseable:

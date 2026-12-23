@@ -1,6 +1,6 @@
 # Monthly update pull requests: minor and patch updates together, major ones separately. Tests run on each of them.
-# Not covered: MapLibre (a link in web/index.html) and the PostGIS image in TestServer.scala; when a pull request
-# changes that image in infra/, change it there too.
+# The backend tests read the PostGIS image from infra/docker-compose.yml, so they run on the updated version.
+# Not covered: MapLibre (a link in web/index.html).
 version: 2
 updates:
   - package-ecosystem: sbt
