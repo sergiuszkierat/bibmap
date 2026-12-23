@@ -163,7 +163,7 @@ At home the phone can reach the Mac over Wi-Fi (`http://<mac-lan-ip>:8080`). For
 - Opening the app sends anything still in the buffer, without turning tracking on: someone who finished without coverage shows up as finished.
 - Upload in batches every `uploadIntervalSec`, exponential backoff when offline.
 - Sent right away, without waiting for the next batch: the first fix after Start, standing still, moving again, Stop.
-- When the phone stands still, iOS pauses GPS. The app then sends one fix marked `stationary`, so the panel shows "standing" instead of "no signal".
+- Standing still is detected in two ways: the app sees no movement beyond 15 m for 90 s (works with the phone in a pocket), or iOS reports it itself and pauses GPS (phone lying still). Either way the app sends one fix marked `stationary` and then stays silent until the athlete moves away, so the panel shows "standing" instead of "no signal".
 - **Zakończ śledzenie** (Stop) turns tracking off and sends the last position marked `finished`.
 - Log in `Documents/bibmap.log` (share icon, top left): `START`, `RESUME`, `GAP`, `STATIONARY`, `MOVING`, `UPLOAD`, `LEFTOVERS`, `STOP` with config and battery.
 

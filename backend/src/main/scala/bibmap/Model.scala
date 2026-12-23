@@ -4,7 +4,7 @@ import io.circe.Codec
 import sttp.tapir.Schema
 
 /** One GPS fix as sent by the phone. `ts` is epoch milliseconds (UTC).
-  * `stationary`: iOS reported the phone is not moving and paused GPS updates until it moves again.
+  * `stationary`: the athlete is standing still; the phone sends nothing more until they move again.
   * `finished`: the participant tapped Stop; this is the last position until they start again.
   */
 case class PositionIn(

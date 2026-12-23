@@ -20,7 +20,7 @@ final class Tracker: ObservableObject {
     private var task: Task<Void, Never>?
     private var lastKept: CLLocation?
     private var lastRawFixDate: Date?
-    private var isStill = false
+    private var still = StillDetector()
     private var startedAt = Date.distantPast
     /// Set on Start and when the phone moves again after a stop: the next kept fix is uploaded right away.
     private var flushOnNextKept = false
@@ -54,7 +54,7 @@ final class Tracker: ObservableObject {
         lastKept = nil
         lastRawFixDate = nil
         startedAt = Date()
-        isStill = false
+        still = StillDetector()
         // Send the first good fix right away, so the participant sees themselves on the map within seconds.
         flushOnNextKept = true
         keptCount = 0
@@ -90,15 +90,14 @@ final class Tracker: ObservableObject {
             for try await update in CLLocationUpdate.liveUpdates(.fitness) {
                 if Task.isCancelled { break }
                 if Self.isStationary(update) {
-                    stationaryStarted(update.location ?? lastFix)
+                    let location = update.location ?? lastFix
+                    if still.systemReportedStill(at: location) {
+                        AppLog.write("STATIONARY: iOS paused GPS until the phone moves")
+                        storeStationary(location)
+                    }
                     continue
                 }
                 guard let location = update.location else { continue }
-                if isStill {
-                    isStill = false
-                    flushOnNextKept = true
-                    AppLog.write("MOVING again")
-                }
                 handle(location)
             }
         } catch {
@@ -122,11 +121,26 @@ final class Tracker: ObservableObject {
         // Drop poor fixes, e.g. the first ones after a cold GPS start (can be 100-2000 m off).
         guard loc.horizontalAccuracy >= 0, loc.horizontalAccuracy <= config.maxAccuracyM else { return }
 
+        switch still.add(loc) {
+        case .stopped:
+            AppLog.write("STATIONARY: within \(Int(StillDetector.radiusM))m for \(Int(StillDetector.after))s")
+            storeStationary(loc)
+        case .moved:
+            AppLog.write("MOVING again")
+            // Keep this very fix, without thinning, and send it now.
+            lastKept = nil
+            flushOnNextKept = true
+        case nil:
+            break
+        }
+        // Nothing more until the athlete moves: the map counts "standing for X min" from the last fix.
+        if still.isStill { return }
+
         let battery = UIDevice.current.batteryLevel
         if let kept = lastKept {
             let dt = loc.timestamp.timeIntervalSince(kept.timestamp)
             if dt < config.sampleInterval(batteryLevel: battery) { return }
-            // Standing still: keep only a heartbeat so the organizer still sees the phone is alive.
+            // Hardly moving: keep only a heartbeat so the organizer still sees the phone is alive.
             if loc.distance(from: kept) < config.minDistanceM && dt < config.heartbeatSec { return }
         }
         lastKept = loc
@@ -153,12 +167,9 @@ final class Tracker: ObservableObject {
         return update.isStationary
     }
 
-    /// iOS says the phone is not moving and pauses updates until it moves; the app may be suspended meanwhile.
     /// Store one fix marked stationary and send it now, so the organizer sees "standing" instead of "no signal".
-    private func stationaryStarted(_ loc: CLLocation?) {
-        guard !isStill else { return }
-        isStill = true
-        AppLog.write("STATIONARY: iOS paused GPS until the phone moves")
+    /// If it was iOS that reported it, GPS is paused until the phone moves and the app may be suspended meanwhile.
+    private func storeStationary(_ loc: CLLocation?) {
         guard let loc else { return }
         let battery = UIDevice.current.batteryLevel
         let now = Date()

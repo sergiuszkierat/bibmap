@@ -8,7 +8,7 @@ export const TRACK_GAP_MS = 2 * 60 * 1000;
 
 /**
  * 'done'   – tapped Stop,
- * 'still'  – the phone reported standing still (iOS pauses GPS then, so silence is expected),
+ * 'still'  – the phone reported standing still (it sends nothing more until it moves, so silence is expected),
  * 'stale'  – silent for too long without any of the above: dead battery, no coverage, killed app,
  * 'moving' – everything else.
  */
