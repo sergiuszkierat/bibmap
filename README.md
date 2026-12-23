@@ -80,6 +80,9 @@ node tools/2026_halfmarathon_wiazowna.mjs --at 0 --duration 0   # watch the whol
 node tools/2026_halfmarathon_wiazowna.mjs --at 0 --duration 0 --speed 20   # the same in about 10 minutes, for a demo
 ```
 
+The panel shows the race time next to the time of day. The simulator sets that clock while it runs and restores
+it at the end; in a real race the organizer clicks "Start biegu" at the gun.
+
 Stops, lost signal and where runners gave up are made up, because results do not say. The course is
 approximate, built from OpenStreetMap roads (© OpenStreetMap contributors, ODbL).
 Remove the runners afterwards: `delete from positions where token like 'HM%'`.
@@ -173,7 +176,8 @@ Write results into the table (battery % per hour, gaps from the log).
 - Public spectator view, separate from the organizer view.
 
 **Events**
-- Events with a GPX course, participants and bib numbers.
+- Events with a GPX course, participants and bib numbers; today there is one race clock for the whole server.
+- Correct the start time by hand, for a late click; start waves.
 - Progress along the course: distance covered, order on course, estimated finish.
 - Join by QR code or link instead of typing a code.
 - Orienteering and other free-route formats; the MVP covers fixed courses only.
@@ -189,7 +193,7 @@ Write results into the table (battery % per hour, gaps from the log).
 - Ingest adapter that maps a tracker's protocol to the same positions model, with a device assigned to a bib number.
 
 **Backend and operations**
-- Authentication: organizer accounts and per-participant tokens; today anyone who knows the URL can read and post positions.
+- Authentication: organizer accounts and per-participant tokens; today anyone who knows the URL can read and post positions, and start or reset the race clock.
 - Position data retention and deletion after the event (GDPR).
 - Public HTTPS deployment.
 - Load test on a public server; so far it only ran locally, with the server and the phones on one machine.

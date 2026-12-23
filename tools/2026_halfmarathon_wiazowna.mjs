@@ -36,6 +36,17 @@ if (!(speed > 0)) throw new Error('--speed must be a positive number');
 const clock = createClock(Date.now(), at * 60, speed);
 const now = () => clock.raceTime(Date.now());
 
+// The race clock on the map shows this race while it runs; the previous clock comes back at the end.
+async function raceClock(value) {
+  const res = await fetch(`${o.server}/api/race`, value && {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value),
+  });
+  if (!res.ok) throw new Error(`/api/race: ${res.status}`);
+  return res.json();
+}
+const previousClock = await raceClock();
+await raceClock({ startedAt: clock.wallTime(0), speed });
+
 const latencies = [];
 let sent = 0, fixes = 0, failed = 0, inFlight = 0, maxInFlight = 0, lastError = '';
 
@@ -103,6 +114,7 @@ async function finish() {
   clearInterval(reporter);
   while (inFlight > 0) await new Promise(r => setTimeout(r, 50));
   report();
+  await raceClock(previousClock).catch(e => console.log(`race clock not restored: ${e.message}`));
   const p95 = percentile(0.95);
   console.log(`latency ms: p50 ${percentile(0.5).toFixed(1)}  p95 ${p95.toFixed(1)}  p99 ${percentile(0.99).toFixed(1)}  max ${percentile(1).toFixed(1)}; max in flight ${maxInFlight}`);
   if (failed) console.log(`last error: ${lastError}`);
