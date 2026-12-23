@@ -65,7 +65,14 @@ Open <http://localhost:8080/index.html>.
 No phone at hand? Simulate runners:
 
 ```bash
-node tools/simulate.mjs http://localhost:8080 5 2   # 5 runners, a fix every 2 s
+node tools/simulate.mjs http://localhost:8080 5 2           # 5 runners, a fix every 2 s
+node tools/simulate.mjs http://localhost:8080 200 5 mixed   # some stand still, lose signal or finish
+```
+
+Test the participant state logic (`web/state.js`), no install needed:
+
+```bash
+npm --prefix web test
 ```
 
 Config (env vars): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `PORT` (8080), `WEB_DIR` (`../web`).
@@ -147,9 +154,6 @@ Write results into the table (battery % per hour, gaps from the log).
 ## Future development ideas / to do
 
 **Organizer map**
-- Panel that stays usable with 200+ participants: state counters as filters, search by bib, scrollable list.
-- Problems first: no signal, then standing still, longest first.
-- Show the track only for the selected participant; plain dots instead of labels when zoomed out.
 - Alerts: standing too long, no signal, low battery, off course.
 - Public spectator view, separate from the organizer view.
 
@@ -176,6 +180,5 @@ Write results into the table (battery % per hour, gaps from the log).
 - Load test with hundreds of simulated runners.
 
 **Quality**
-- Automated tests for participant states (map, API, iOS) and a single `test.sh`.
-- Simulator scenarios: standing, lost signal, finished.
+- Automated tests for the API and the iOS app (the map state logic has them) and a single `test.sh`.
 - CI on every push.
