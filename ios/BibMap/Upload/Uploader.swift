@@ -35,6 +35,16 @@ final class Uploader: ObservableObject {
         task = Task { await loop() }
     }
 
+    /// Call whenever the app comes to the front: sends what an earlier session could not (e.g. finished without coverage)
+    /// and keeps retrying while the app is open. Does not touch GPS.
+    func sendLeftovers() {
+        refreshPending()
+        guard pending > 0 else { return }
+        AppLog.write("LEFTOVERS \(pending) buffered, tracking=\(Tracker.shared.isTracking)")
+        start()
+        flushNow()
+    }
+
     func flushNow() {
         Task { _ = await uploadAll() }
     }

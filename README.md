@@ -154,11 +154,12 @@ At home the phone can reach the Mac over Wi-Fi (`http://<mac-lan-ip>:8080`). For
 - Fixes come from `CLLocationUpdate.liveUpdates(.fitness)`; `CLBackgroundActivitySession` keeps them coming in the background.
 - If iOS relaunches the app while tracking was on, it resumes at launch (`resumeIfNeeded`).
 - Every kept fix goes to a **SQLite buffer** first and is deleted only after the server accepted it (no coverage, app kills and reboots lose nothing). Exception: a batch the server rejects as invalid (HTTP 4xx) is dropped, so it does not block the queue.
+- Opening the app sends anything still in the buffer, without turning tracking on: someone who finished without coverage shows up as finished.
 - Upload in batches every `uploadIntervalSec`, exponential backoff when offline.
 - Sent right away, without waiting for the next batch: the first fix after Start, standing still, moving again, Stop.
 - When the phone stands still, iOS pauses GPS. The app then sends one fix marked `stationary`, so the panel shows "standing" instead of "no signal".
 - **Zakończ śledzenie** (Stop) turns tracking off and sends the last position marked `finished`.
-- Log in `Documents/bibmap.log` (share icon, top left): `START`, `RESUME`, `GAP`, `STATIONARY`, `MOVING`, `UPLOAD`, `STOP` with config and battery.
+- Log in `Documents/bibmap.log` (share icon, top left): `START`, `RESUME`, `GAP`, `STATIONARY`, `MOVING`, `UPLOAD`, `LEFTOVERS`, `STOP` with config and battery.
 
 ### Configuration
 

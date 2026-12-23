@@ -84,8 +84,13 @@ struct ContentView: View {
             // Says plainly that nothing is tracked here: a green "location OK" looked like tracking was on.
             VStack(spacing: 6) {
                 Label("Śledzenie wyłączone", systemImage: "location.slash").font(.headline)
-                Text("Aplikacja nie pobiera teraz lokalizacji. Możesz ją zamknąć. Śledzenie zacznie się dopiero po naciśnięciu Start.")
-                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                if uploader.pending > 0 {
+                    Text("Czekają na wysłanie: \(uploader.pending). Nie zamykaj aplikacji, dopóki nie wrócisz do zasięgu.")
+                        .font(.footnote.bold()).foregroundStyle(.orange).multilineTextAlignment(.center)
+                } else {
+                    Text("Aplikacja nie pobiera teraz lokalizacji. Możesz ją zamknąć. Śledzenie zacznie się dopiero po naciśnięciu Start.")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
             }
         }
     }
