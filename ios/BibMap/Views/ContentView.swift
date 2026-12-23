@@ -81,7 +81,12 @@ struct ContentView: View {
                 }
             }
         default:
-            Label("Lokalizacja: OK", systemImage: "location.fill").foregroundStyle(.green)
+            // Says plainly that nothing is tracked here: a green "location OK" looked like tracking was on.
+            VStack(spacing: 6) {
+                Label("Śledzenie wyłączone", systemImage: "location.slash").font(.headline)
+                Text("Aplikacja nie pobiera teraz lokalizacji. Możesz ją zamknąć. Śledzenie zacznie się dopiero po naciśnięciu Start.")
+                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
         }
     }
 
@@ -117,12 +122,15 @@ struct ContentView: View {
             Spacer()
 
             Button(role: .destructive) { confirmStop = true } label: {
-                Text("Stop").font(.title2.bold()).frame(maxWidth: .infinity).padding()
+                Text("Zakończ śledzenie").font(.title2.bold()).frame(maxWidth: .infinity).padding()
             }
             .buttonStyle(.bordered)
             .confirmationDialog("Zakończyć śledzenie?", isPresented: $confirmStop, titleVisibility: .visible) {
                 Button("Zakończ", role: .destructive) { tracker.stop() }
             }
+
+            Text("Śledzenie działa też przy zablokowanym ekranie i w innych aplikacjach. Wyłącza je tylko ten przycisk.")
+                .font(.footnote).foregroundStyle(.secondary)
         }
     }
 
